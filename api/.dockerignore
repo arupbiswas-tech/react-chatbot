@@ -1,0 +1,17 @@
+# Secrets: never part of the build context
+.env
+.env.*
+!.env.example
+
+# Local environments, caches and data
+.venv/
+__pycache__/
+*.pyc
+chroma_data/
+
+# Not needed in the image
+.git
+.gitignore
+.dockerignore
+Dockerfile
+README.md

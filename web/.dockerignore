@@ -1,0 +1,15 @@
+# Secrets and local config: build args are used instead
+.env
+.env.*
+!.env.example
+
+# Rebuilt inside the image
+node_modules/
+dist/
+
+# Not needed in the image
+.git
+.gitignore
+.dockerignore
+Dockerfile
+README.md

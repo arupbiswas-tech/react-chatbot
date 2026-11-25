@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: ./api
+    env_file: ./api/.env # GROQ_API_KEY / GROQ_MODEL, supplied at runtime, never baked into the image
+    environment:
+      # The browser calls the API directly, so the web origin must be allowed
+      CORS_ORIGINS: '["http://localhost:8080","http://localhost:5173"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/data/chroma
+      - hf_cache:/data/hf
+    healthcheck:
+      # python:3.12-slim has no curl; use the interpreter that is already there
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # The embedding model loads (and on first run downloads) at startup
+      start_period: 180s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:8000
+        VITE_USE_MOCK: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  hf_cache:
