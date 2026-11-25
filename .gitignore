@@ -1,0 +1,18 @@
+# Secrets and local config (service-level .gitignore files cover the rest)
+.env
+.env.*
+!.env.example
+*.local
+
+# Local data and build output
+chroma_data/
+dist/
+node_modules/
+.venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
